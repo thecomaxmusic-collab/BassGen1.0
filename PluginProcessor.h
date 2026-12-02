@@ -37,6 +37,9 @@ public:
     void generateNew();
     void mutatePattern();
     juce::File writeMidiFile();
+    std::vector<BassNote> getNotesCopy();
+    double getPatternLen();
+    std::atomic<bool> audition { false };
 
     juce::AudioProcessorValueTreeState apvts;
 
@@ -53,6 +56,7 @@ private:
     double patternLen = 8.0;
     juce::Random rng;
     int midiFileCounter = 0;
+    double internalPpq = 0.0;
 
     // synth state (audio thread)
     double sr = 44100.0;

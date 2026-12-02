@@ -1,7 +1,7 @@
 #include "PluginEditor.h"
 
 BassGenEditor::BassGenEditor(BassGenAudioProcessor& p)
-    : AudioProcessorEditor(&p), proc(p)
+    : AudioProcessorEditor(&p), proc(p), roll(p)
 {
     auto fill = [&](juce::ComboBox& box, const char* id)
     {
@@ -48,13 +48,24 @@ BassGenEditor::BassGenEditor(BassGenAudioProcessor& p)
 
     generateBtn.onClick = [this] { proc.generateNew(); };
     mutateBtn.onClick   = [this] { proc.mutatePattern(); };
+    saveBtn.onClick = [this]
+    {
+        auto f = proc.writeMidiFile();
+        auto dest = juce::File::getSpecialLocation(juce::File::userDesktopDirectory).getChildFile(f.getFileName());
+        if (f.copyFileTo(dest)) dest.revealToUser();
+    };
+    auditionBtn.onClick = [this] { proc.audition = auditionBtn.getToggleState(); };
+
     addAndMakeVisible(generateBtn);
     addAndMakeVisible(mutateBtn);
+    addAndMakeVisible(saveBtn);
+    addAndMakeVisible(auditionBtn);
+    addAndMakeVisible(roll);
 
     dragPad.makeFile = [this] { return proc.writeMidiFile(); };
     addAndMakeVisible(dragPad);
 
-    setSize(640, 340);
+    setSize(640, 440);
 }
 
 void BassGenEditor::paint(juce::Graphics& g)
@@ -67,13 +78,15 @@ void BassGenEditor::resized()
     auto area = getLocalBounds().reduced(14);
 
     auto top = area.removeFromTop(40);
-    generateBtn.setBounds(top.removeFromLeft(140));
-    top.removeFromLeft(10);
-    mutateBtn.setBounds(top.removeFromLeft(140));
-    top.removeFromLeft(10);
+    generateBtn.setBounds(top.removeFromLeft(110));
+    top.removeFromLeft(8);
+    mutateBtn.setBounds(top.removeFromLeft(110));
+    top.removeFromLeft(8);
+    saveBtn.setBounds(top.removeFromLeft(110));
+    top.removeFromLeft(8);
     dragPad.setBounds(top);
 
-    area.removeFromTop(34);                       // место под подписи
+    area.removeFromTop(34);
     auto combos = area.removeFromTop(28);
     const int cw = (combos.getWidth() - 4 * 8) / 5;
     for (auto* c : { (juce::Component*) &styleBox, (juce::Component*) &scaleBox, (juce::Component*) &rootBox,
@@ -83,9 +96,13 @@ void BassGenEditor::resized()
         combos.removeFromLeft(8);
     }
 
-    area.removeFromTop(40);                       // место под подписи
+    area.removeFromTop(40);
     auto sliders = area.removeFromTop(110);
     const int sw = sliders.getWidth() / 6;
     for (auto* s : { &density, &swing, &random, &gate, &cutoff, &sub })
         s->setBounds(sliders.removeFromLeft(sw));
+
+    auditionBtn.setBounds(area.removeFromTop(28));
+    area.removeFromTop(6);
+    roll.setBounds(area);
 }

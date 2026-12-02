@@ -97,6 +97,18 @@ void BassGenAudioProcessor::mutatePattern()
     setEvents(std::move(copy));
 }
 
+std::vector<BassNote> BassGenAudioProcessor::getNotesCopy()
+{
+    const juce::SpinLock::ScopedLockType sl(lock);
+    return notes;
+}
+
+double BassGenAudioProcessor::getPatternLen()
+{
+    const juce::SpinLock::ScopedLockType sl(lock);
+    return patternLen;
+}
+
 juce::File BassGenAudioProcessor::writeMidiFile()
 {
     std::vector<BassNote> copy;
@@ -154,6 +166,11 @@ void BassGenAudioProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce:
         }
 
     const double beatsPerSample = bpm / 60.0 / sr;
+
+    // режим Preview: играть без запуска транспорта Live
+    if (playing) internalPpq = 0.0;
+    else if (audition.load()) { playing = true; ppq = internalPpq; internalPpq += n * beatsPerSample; }
+    else internalPpq = 0.0;
 
     struct Trig { int offset; float freq; float vel; int len; };
     Trig trigs[64];

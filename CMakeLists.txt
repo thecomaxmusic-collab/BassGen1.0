@@ -20,11 +20,11 @@ juce_add_plugin(BassGen
     PRODUCT_NAME "BassGen")
 
 target_sources(BassGen PRIVATE
-    Source/BassGenerator.h
-    Source/PluginProcessor.h
-    Source/PluginProcessor.cpp
-    Source/PluginEditor.h
-    Source/PluginEditor.cpp)
+    BassGenerator.h
+    PluginProcessor.h
+    PluginProcessor.cpp
+    PluginEditor.h
+    PluginEditor.cpp)
 
 target_compile_definitions(BassGen PUBLIC
     JUCE_WEB_BROWSER=0
